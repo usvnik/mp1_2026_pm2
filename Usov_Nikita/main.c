@@ -1,4 +1,4 @@
-﻿#include <stdio.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <Windows.h>
 #include <math.h>
@@ -148,9 +148,6 @@ int main() {
                 break;
             }
 
-            printf("\nИсходная матрица:\n");
-            vivod(A, n);
-
             int rank = jordan(A, n, st);
             int net = 0;
 
@@ -238,7 +235,6 @@ int main() {
             free(st);
             free(x);
 
-            printf("\nПамять освобождена.\n");
             break;
         }
 
