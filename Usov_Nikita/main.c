@@ -11,27 +11,27 @@ int main() {
     SetConsoleOutputCP(1251);
     srand((unsigned int)time(NULL));
 
-    int n, ch, tip;
+    int n, ch, t;
 
     while (1) {
         printf("\n1. Решить систему\n");
-        printf("0. Выход\n");
-        printf("Выбор: ");
+        printf("0. Выйти\n");
+        printf("Выберите действие: ");
 
-        if (!vvod(&ch)) {
+        if (!vvod_int(&ch)) {
             break;
         }
 
         switch (ch) {
         case 1: {
-            printf("Количество неизвестных: ");
+            printf("Введите количество неизвестных: ");
 
-            if (!vvod(&n)) {
+            if (!vvod_int(&n)) {
                 return 0;
             }
 
             if (n < 1 || n > 100) {
-                printf("Неверный размер.\n");
+                printf("Некорректный размер матрицы!\n");
                 break;
             }
 
@@ -39,7 +39,7 @@ int main() {
             double** B = sozdat(n);
 
             if (A == NULL || B == NULL) {
-                printf("Ошибка выделения памяти.\n");
+                printf("Ошибка выделения памяти!\n");
                 ochistit(A, n);
                 ochistit(B, n);
                 break;
@@ -49,7 +49,7 @@ int main() {
             double* x = (double*)calloc(n, sizeof(double));
 
             if (st == NULL || x == NULL) {
-                printf("Ошибка выделения памяти.\n");
+                printf("Ошибка выделения памяти!\n");
                 ochistit(A, n);
                 ochistit(B, n);
                 free(st);
@@ -59,10 +59,9 @@ int main() {
 
             printf("\n1. Ввести матрицу вручную\n");
             printf("2. Сгенерировать случайную матрицу\n");
-            printf("0. Назад\n");
             printf("Выбор: ");
 
-            if (!vvod(&tip)) {
+            if (!vvod_int(&t)) {
                 ochistit(A, n);
                 ochistit(B, n);
                 free(st);
@@ -70,35 +69,35 @@ int main() {
                 return 0;
             }
 
-            if (tip == 1) {
-                printf("Введите строки расширенной матрицы.\n");
+            if (t == 1) {
+                printf("Введите коэффициенты и свободные члены:\n");
 
-                for (int i = 0; i < n; i++) {
-                    printf("Строка %d: ", i + 1);
+                int ok = 1;
 
+                for (int i = 0; i < n && ok; i++) {
                     for (int j = 0; j <= n; j++) {
-                        int a;
-
-                        if (!vvod(&a)) {
-                            ochistit(A, n);
-                            ochistit(B, n);
-                            free(st);
-                            free(x);
-                            return 0;
+                        if (!vvod_double(&A[i][j])) {
+                            ok = 0;
+                            break;
                         }
 
-                        A[i][j] = a;
-                        B[i][j] = a;
+                        B[i][j] = A[i][j];
                     }
+                }
 
-                    while (getchar() != '\n' && !feof(stdin));
+                if (!ok) {
+                    ochistit(A, n);
+                    ochistit(B, n);
+                    free(st);
+                    free(x);
+                    break;
                 }
             }
-            else if (tip == 2) {
+            else if (t == 2) {
                 int a, b;
 
-                printf("Нижняя граница: ");
-                if (!vvod(&a)) {
+                printf("Нижняя граница случайных чисел: ");
+                if (!vvod_int(&a)) {
                     ochistit(A, n);
                     ochistit(B, n);
                     free(st);
@@ -106,8 +105,8 @@ int main() {
                     return 0;
                 }
 
-                printf("Верхняя граница: ");
-                if (!vvod(&b)) {
+                printf("Верхняя граница случайных чисел: ");
+                if (!vvod_int(&b)) {
                     ochistit(A, n);
                     ochistit(B, n);
                     free(st);
@@ -116,7 +115,7 @@ int main() {
                 }
 
                 if (a > b || a < -100000 || b > 100000) {
-                    printf("Некорректные границы.\n");
+                    printf("Некорректные границы!\n");
                     ochistit(A, n);
                     ochistit(B, n);
                     free(st);
@@ -132,21 +131,19 @@ int main() {
                     }
                 }
             }
-            else if (tip == 0) {
-                ochistit(A, n);
-                ochistit(B, n);
-                free(st);
-                free(x);
-                break;
-            }
             else {
-                printf("Неверная команда.\n");
+                printf("Неверный выбор!\n");
                 ochistit(A, n);
                 ochistit(B, n);
                 free(st);
                 free(x);
                 break;
             }
+
+            printf("\nИсходная матрица:\n");
+            vivod(A, n);
+
+            printf("Решение методом Жордана - Гаусса:\n");
 
             int rank = jordan(A, n, st);
             int net = 0;
@@ -168,29 +165,29 @@ int main() {
             }
 
             if (net) {
-                printf("\nСистема не имеет решений.\n");
+                printf("Система не имеет решений.\n");
             }
             else if (rank == n) {
-                printf("\nЕдинственное решение:\n");
+                printf("Система имеет единственное решение:\n");
 
                 for (int i = 0; i < rank; i++) {
                     x[st[i]] = A[i][n];
                 }
 
                 for (int i = 0; i < n; i++) {
-                    printf("x%d = % .6lf\n", i + 1, x[i]);
+                    printf("x%d = %.6lf\n", i + 1, x[i]);
                 }
 
                 proverka(B, x, n);
             }
             else {
-                printf("\nБесконечно много решений.\n");
+                printf("Система имеет бесконечно много решений.\n");
                 printf("Общее решение:\n");
 
                 int t = 0;
 
                 for (int j = 0; j < n; j++) {
-                    if (!op(st, rank, j)) {
+                    if (!oporn(st, rank, j)) {
                         printf("x%d = t%d\n", j + 1, ++t);
                     }
                 }
@@ -198,12 +195,12 @@ int main() {
                 for (int i = 0; i < rank; i++) {
                     int col = st[i];
 
-                    printf("x%d = % .6lf", col + 1, A[i][n]);
+                    printf("x%d = %.6lf", col + 1, A[i][n]);
 
                     int k = 0;
 
                     for (int j = 0; j < n; j++) {
-                        if (!op(st, rank, j)) {
+                        if (!oporn(st, rank, j)) {
                             k++;
 
                             if (fabs(A[i][j]) > EPS) {
@@ -221,12 +218,7 @@ int main() {
                     x[col] = A[i][n];
                 }
 
-                printf("\nЧастное решение при свободных переменных, равных нулю:\n");
-
-                for (int i = 0; i < n; i++) {
-                    printf("x%d = % .6lf\n", i + 1, x[i]);
-                }
-
+                printf("\nПроверка частного решения (свободные переменные равны нулю):\n");
                 proverka(B, x, n);
             }
 
@@ -235,6 +227,7 @@ int main() {
             free(st);
             free(x);
 
+            printf("\nПамять освобождена.\n");
             break;
         }
 
@@ -242,7 +235,7 @@ int main() {
             return 0;
 
         default:
-            printf("Неверная команда.\n");
+            printf("Неопознанная команда!\n");
             break;
         }
     }

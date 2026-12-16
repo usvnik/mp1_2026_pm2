@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <math.h>
 #include "jordan.h"
-#include "matrix.h"
 
 int jordan(double** A, int n, int* st) {
     int rank = 0;
@@ -58,7 +57,7 @@ int jordan(double** A, int n, int* st) {
     return rank;
 }
 
-int op(int* st, int rank, int col) {
+int oporn(int* st, int rank, int col) {
     for (int i = 0; i < rank; i++) {
         if (st[i] == col) {
             return 1;
@@ -84,5 +83,5 @@ void proverka(double** B, double* x, int n) {
         }
     }
 
-    printf("Проверка: %s\\n", ok ? "верно" : "ошибка");
+    printf("Проверка: %s\n", ok ? "верно" : "ошибка");
 }

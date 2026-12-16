@@ -1,4 +1,4 @@
-﻿#include <stdio.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "matrix.h"
 
@@ -50,7 +50,7 @@ void generaciya(double** A, int n, int a, int b) {
     }
 }
 
-int vvod(int* x) {
+int vvod_int(int* x) {
     int r, c;
 
     while (1) {
@@ -65,7 +65,25 @@ int vvod(int* x) {
         }
 
         printf("Ошибка ввода. Повторите: ");
+        while ((c = getchar()) != '\n' && c != EOF);
+    }
+}
 
+int vvod_double(double* x) {
+    int r, c;
+
+    while (1) {
+        r = scanf_s("%lf", x);
+
+        if (r == 1) {
+            return 1;
+        }
+
+        if (r == EOF) {
+            return 0;
+        }
+
+        printf("Ошибка ввода. Повторите: ");
         while ((c = getchar()) != '\n' && c != EOF);
     }
 }
